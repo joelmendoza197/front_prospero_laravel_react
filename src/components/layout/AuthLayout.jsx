@@ -41,7 +41,7 @@ export const AuthLayout = ({ children, title, subtitle, isRegister = false }) =>
         </div>
 
         {/* Lado Derecho: Aquí se mantiene el fondo crema */}
-        <div className="w-full md:w-[45%] flex items-center justify-center p-8 lg:p-16 bg-brand-bg">
+        <div className="w-full md:w-[45%] flex items-center justify-center p-8 lg:p-16 bg-brand-bg relative">
             
             {/* --- AQUÍ INSERTAMOS EL BOTÓN --- */}
             <div className="absolute top-8 right-8">
@@ -50,7 +50,7 @@ export const AuthLayout = ({ children, title, subtitle, isRegister = false }) =>
 
             <div className="max-w-md w-full">
                 <h2 className="text-4xl font-bold text-brand-text mb-2">{title}</h2>
-                <p className="text-gray-500 mb-8">{subtitle}</p>
+                <p className="text-brand-muted mb-8">{subtitle}</p>
                 {children}
             </div>
         </div>

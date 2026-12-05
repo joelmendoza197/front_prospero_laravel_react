@@ -27,8 +27,8 @@ export const SidebarHeader = ({ isCollapsed }) => {
 
             {!isCollapsed && (
                 <div className="overflow-hidden animate-in fade-in duration-500">
-                    <h2 className="font-bold text-brand-text text-lg leading-tight truncate">Prospero</h2>
-                    <p className="text-[10px] text-gray-500 truncate font-medium uppercase tracking-wider">
+                    <h2 className="font-bold text-white text-lg leading-tight truncate">Prospero</h2>
+                    <p className="text-[10px] text-gray-400 truncate font-medium uppercase tracking-wider">
                         {householdName}
                     </p>
                 </div>

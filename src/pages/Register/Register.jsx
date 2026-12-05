@@ -65,8 +65,8 @@ const Register = () => {
                 <Input label="Confirmar contraseña" name="password_confirmation" type="password" placeholder="••••••••" icon={<Lock size={18}/>} onChange={handleChange} />
 
                 <div className="flex items-center gap-2">
-                    <input type="checkbox" required className="w-4 h-4 rounded border-gray-300 accent-brand-primary" />
-                    <label className="text-sm text-gray-600 dark:text-gray-400">
+                    <input type="checkbox" required className="w-4 h-4 rounded border-brand-border accent-brand-primary" />
+                    <label className="text-sm text-brand-muted">
                         Acepto los <span className="text-brand-primary font-bold cursor-pointer">Términos de Servicio</span> y la <span className="text-brand-primary font-bold cursor-pointer">Política de Privacidad</span>
                     </label>
                 </div>
@@ -75,14 +75,14 @@ const Register = () => {
                     Crear cuenta →
                 </Button>
 
-                <div className="relative my-8 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                    <hr className="border-gray-200 dark:border-gray-700" />
+                <div className="relative my-8 text-center text-[10px] font-bold text-brand-subtle uppercase tracking-widest">
+                    <hr className="border-brand-border" />
                     <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-bg px-4 transition-colors">
                         O regístrate con
                     </span>
                 </div>
 
-                <p className="text-center text-sm text-gray-500 mt-6">
+                <p className="text-center text-sm text-brand-muted mt-6">
                     ¿Ya tienes una cuenta? 
                     <Link to="/" className="text-brand-primary font-bold hover:underline">Inicia sesión</Link>
                 </p>

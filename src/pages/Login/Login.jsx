@@ -40,7 +40,7 @@ const Login = () => {
                     Iniciar sesión →
                 </Button>
 
-                <p className="text-center text-sm text-gray-500 mt-8 font-medium">
+                <p className="text-center text-sm text-brand-muted mt-8 font-medium">
                     ¿No tienes una cuenta? 
                     {/* CAMBIO: text-green-700 -> text-brand-primary */}
                     <Link to="/register" className="text-brand-primary font-bold hover:underline"> Regístrate gratis</Link>

@@ -23,6 +23,11 @@ export default {
           bg: 'rgb(var(--color-bg-primary) / <alpha-value>)',
           // Color de texto principal y botones de acción
           text: 'rgb(var(--color-text-main) / <alpha-value>)',
+          // Tokens semánticos que cambian con el tema
+          surface: 'rgb(var(--color-surface) / <alpha-value>)',
+          border: 'rgb(var(--color-border) / <alpha-value>)',
+          muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+          subtle: 'rgb(var(--color-text-subtle) / <alpha-value>)',
         }
       },
       // 3. Tipografía y otros ajustes estéticos

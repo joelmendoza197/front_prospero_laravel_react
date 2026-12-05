@@ -1,11 +1,7 @@
 import { SidebarHeader } from './SidebarHeader';
 import { NavItem } from './NavItem';
 import { UserMenu } from './UserMenu';
-import { 
-    Home, Wallet, CreditCard, PieChart, 
-    ArrowLeftRight, PiggyBank, Target,
-    PanelLeft, PanelRight 
-} from 'lucide-react';
+import { NAV_ITEMS } from './navItems';
 
 export const Sidebar = ({ isCollapsed }) => {
     return (
@@ -13,7 +9,6 @@ export const Sidebar = ({ isCollapsed }) => {
             ${isCollapsed ? 'w-20' : 'w-64'}`}
         >
             <div className="flex flex-col gap-2">
-                {/* Pasamos onToggle para que el botón interno funcione */}
                 <SidebarHeader isCollapsed={isCollapsed} />
                 
                 <hr className="border-brand-soft mb-6" />
@@ -25,13 +20,9 @@ export const Sidebar = ({ isCollapsed }) => {
                         </p>
                     )}
                     <nav className="flex flex-col gap-2">
-                        <NavItem icon={Home} label="Inicio" to="/dashboard" isCollapsed={isCollapsed} />
-                        <NavItem icon={Wallet} label="Registro de Ingresos" to="/ingresos" isCollapsed={isCollapsed} />
-                        <NavItem icon={CreditCard} label="Deudas" to="/deudas" isCollapsed={isCollapsed} />
-                        <NavItem icon={PieChart} label="Presupuestos" to="/presupuestos" isCollapsed={isCollapsed} />
-                        <NavItem icon={ArrowLeftRight} label="Gastos" to="/transacciones" isCollapsed={isCollapsed} />
-                        <NavItem icon={PiggyBank} label="Ahorros" to="/ahorros" isCollapsed={isCollapsed} />
-                        <NavItem icon={Target} label="Metas" to="/metas" isCollapsed={isCollapsed} />
+                        {NAV_ITEMS.map(({ to, label, icon }) => (
+                            <NavItem key={to} icon={icon} label={label} to={to} isCollapsed={isCollapsed} />
+                        ))}
                     </nav>
                 </div>
             </div>

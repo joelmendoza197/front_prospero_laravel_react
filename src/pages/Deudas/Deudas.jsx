@@ -3,12 +3,9 @@ import { useState, useEffect } from 'react';
 import { deudaService } from '../../services/deudaService';
 import { DeudaModal } from './DeudaModal';
 import { DeudaDetalle } from './DeudaDetalle';
-import { SidebarToggleButton } from '../../components/layout/SidebarToggleButton';
-import { useSidebar } from '../../components/layout/SidebarContext';
 import { Plus, ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react';
 
 const Deudas = () => {
-    const { isCollapsed, onToggle } = useSidebar();
     const [deudas, setDeudas] = useState([]);
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
@@ -43,10 +40,9 @@ const Deudas = () => {
         <div className="flex-1 p-8 bg-brand-bg transition-colors duration-500">
             <header className="mb-8 flex justify-between items-start">
                 <div className="flex items-center gap-4">
-                    <SidebarToggleButton isCollapsed={isCollapsed} onToggle={onToggle} />
                     <div>
                         <h1 className="text-2xl font-bold text-brand-text">Deudas</h1>
-                        <p className="text-gray-500 text-sm">Gestiona y amortiza tus deudas</p>
+                        <p className="text-brand-muted text-sm">Gestiona y amortiza tus deudas</p>
                     </div>
                 </div>
                 <button onClick={() => { setSelected(null); setModalOpen(true); }}
@@ -56,28 +52,28 @@ const Deudas = () => {
             </header>
 
             {/* Resumen total */}
-            <div className="bg-brand-panel border border-brand-soft rounded-2xl p-5 mb-6 flex justify-between items-center shadow">
-                <p className="text-gray-500 text-sm font-medium uppercase tracking-wider">Total en Deudas</p>
+            <div className="bg-brand-surface border border-brand-soft rounded-2xl p-5 mb-6 flex justify-between items-center shadow">
+                <p className="text-brand-muted text-sm font-medium uppercase tracking-wider">Total en Deudas</p>
                 <p className="text-2xl font-bold text-red-500">
                     ${totalPendiente.toLocaleString('es-EC', { minimumFractionDigits: 2 })}
                 </p>
             </div>
 
             {/* Lista de deudas */}
-            {loading ? <p className="text-gray-400">Cargando...</p> : (
+            {loading ? <p className="text-brand-subtle">Cargando...</p> : (
                 <div className="flex flex-col gap-4">
                     {deudas.map(deuda => (
-                        <div key={deuda.id} className="bg-brand-panel border border-brand-soft rounded-2xl shadow overflow-hidden">
+                        <div key={deuda.id} className="bg-brand-surface border border-brand-soft rounded-2xl shadow overflow-hidden">
                             {/* Cabecera de cada deuda */}
                             <div className="flex items-center justify-between px-6 py-4">
                                 <div className="flex items-center gap-4">
                                     <button onClick={() => setExpandida(expandida === deuda.id ? null : deuda.id)}
-                                        className="p-1.5 rounded-lg hover:bg-brand-soft transition text-gray-400">
+                                        className="p-1.5 rounded-lg hover:bg-brand-soft transition text-brand-subtle">
                                         {expandida === deuda.id ? <ChevronUp size={18}/> : <ChevronDown size={18}/>}
                                     </button>
                                     <div>
                                         <p className="font-semibold text-brand-text">{deuda.nombre}</p>
-                                        <p className="text-xs text-gray-400">
+                                        <p className="text-xs text-brand-subtle">
                                             {deuda.meses} meses · {deuda.tipo === 'con_interes'
                                                 ? `${deuda.tasa_anual}% anual · ${deuda.metodo}`
                                                 : 'Sin interés'}
@@ -89,11 +85,11 @@ const Deudas = () => {
                                         ${parseFloat(deuda.valor_total).toLocaleString('es-EC', { minimumFractionDigits: 2 })}
                                     </p>
                                     <button onClick={() => { setSelected(deuda); setModalOpen(true); }}
-                                        className="p-2 rounded-lg hover:bg-brand-soft text-gray-400 hover:text-brand-primary transition">
+                                        className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition">
                                         <Pencil size={16}/>
                                     </button>
                                     <button onClick={() => handleDelete(deuda.id)}
-                                        className="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                                        className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-brand-subtle hover:text-red-500 transition">
                                         <Trash2 size={16}/>
                                     </button>
                                 </div>

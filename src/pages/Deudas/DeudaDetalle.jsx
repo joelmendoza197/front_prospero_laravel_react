@@ -45,15 +45,15 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
             {/* Resumen de la deuda */}
             <div className="grid grid-cols-3 gap-4 px-6 py-4 bg-brand-soft/30 text-sm">
                 <div>
-                    <p className="text-gray-400 text-xs uppercase tracking-wider">Total deuda</p>
+                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Total deuda</p>
                     <p className="font-bold text-brand-text">${fmt(deuda.valor_total)}</p>
                 </div>
                 <div>
-                    <p className="text-gray-400 text-xs uppercase tracking-wider">Total pagado</p>
+                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Total pagado</p>
                     <p className="font-bold text-green-500">${fmt(totalPagado)}</p>
                 </div>
                 <div>
-                    <p className="text-gray-400 text-xs uppercase tracking-wider">Pendiente</p>
+                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Pendiente</p>
                     <p className="font-bold text-red-400">${fmt(totalPendiente)}</p>
                 </div>
             </div>
@@ -61,7 +61,7 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
             {/* Tabla */}
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                    <thead className="bg-brand-soft/50 text-gray-500 uppercase text-xs tracking-wider">
+                    <thead className="bg-brand-soft/50 text-brand-muted uppercase text-xs tracking-wider">
                         <tr>
                             <th className="px-4 py-3 text-center">N°</th>
                             <th className="px-4 py-3 text-right">Cuota</th>
@@ -80,12 +80,12 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                             return (
                                 <tr key={cuota.numero}
                                     className={`transition-colors ${pagada ? 'bg-green-50/5' : 'hover:bg-brand-soft/30'}`}>
-                                    <td className="px-4 py-3 text-center text-gray-400">{cuota.numero}</td>
+                                    <td className="px-4 py-3 text-center text-brand-subtle">{cuota.numero}</td>
                                     <td className="px-4 py-3 text-right font-semibold text-brand-text">${fmt(cuota.cuota)}</td>
-                                    <td className="px-4 py-3 text-right text-gray-400">${fmt(cuota.capital)}</td>
-                                    <td className="px-4 py-3 text-right text-gray-400">${fmt(cuota.interes)}</td>
-                                    <td className="px-4 py-3 text-right text-gray-400">${fmt(cuota.saldo)}</td>
-                                    <td className="px-4 py-3 text-center text-gray-400">{cuota.fecha}</td>
+                                    <td className="px-4 py-3 text-right text-brand-subtle">${fmt(cuota.capital)}</td>
+                                    <td className="px-4 py-3 text-right text-brand-subtle">${fmt(cuota.interes)}</td>
+                                    <td className="px-4 py-3 text-right text-brand-subtle">${fmt(cuota.saldo)}</td>
+                                    <td className="px-4 py-3 text-center text-brand-subtle">{cuota.fecha}</td>
                                     <td className="px-4 py-3 text-center">
                                         {editando === cuota.numero ? (
                                             <div className="flex items-center gap-2 justify-center">
@@ -102,7 +102,7 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                                                     <Check size={14}/>
                                                 </button>
                                                 <button onClick={() => setEditando(null)}
-                                                    className="p-1.5 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 transition">
+                                                    className="p-1.5 rounded-lg bg-brand-border text-brand-muted hover:opacity-80 transition">
                                                     <X size={14}/>
                                                 </button>
                                             </div>
@@ -112,11 +112,11 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                                                     ✓ ${fmt(pago.monto_pagado)} · {pago.fecha_pago}
                                                 </span>
                                                 <button onClick={() => iniciarPago(cuota)}
-                                                    className="text-xs text-gray-400 hover:text-brand-primary underline">
+                                                    className="text-xs text-brand-subtle hover:text-brand-primary underline">
                                                     editar
                                                 </button>
                                                 <button onClick={() => eliminarPago(cuota.numero)}
-                                                    className="text-xs text-gray-400 hover:text-red-500 underline">
+                                                    className="text-xs text-brand-subtle hover:text-red-500 underline">
                                                     quitar
                                                 </button>
                                             </div>

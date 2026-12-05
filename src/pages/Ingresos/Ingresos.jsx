@@ -2,12 +2,9 @@
 import { useState, useEffect } from 'react';
 import { ingresoService } from '../../services/ingresoService';
 import { IngresoModal } from './IngresoModal';
-import { SidebarToggleButton } from '../../components/layout/SidebarToggleButton';
-import { useSidebar } from '../../components/layout/SidebarContext';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 
 const Ingresos = () => {
-    const { isCollapsed, onToggle } = useSidebar();
     const [ingresos, setIngresos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
@@ -54,10 +51,9 @@ const Ingresos = () => {
             {/* Header */}
             <header className="mb-8 flex justify-between items-start">
                 <div className="flex items-center gap-4">
-                    <SidebarToggleButton isCollapsed={isCollapsed} onToggle={onToggle} />
                     <div>
                         <h1 className="text-2xl font-bold text-brand-text">Registro de Ingresos</h1>
-                        <p className="text-gray-500 text-sm">Gestiona tus fuentes de ingreso</p>
+                        <p className="text-brand-muted text-sm">Gestiona tus fuentes de ingreso</p>
                     </div>
                 </div>
                 <button
@@ -70,13 +66,13 @@ const Ingresos = () => {
 
             {/* Tabla */}
             {loading ? (
-                <p className="text-gray-400">Cargando...</p>
+                <p className="text-brand-subtle">Cargando...</p>
             ) : ingresos.length === 0 ? (
-                <p className="text-gray-400">No hay ingresos registrados.</p>
+                <p className="text-brand-subtle">No hay ingresos registrados.</p>
             ) : (
-                <div className="bg-brand-panel rounded-2xl shadow border border-brand-soft overflow-hidden">
+                <div className="bg-brand-surface rounded-2xl shadow border border-brand-soft overflow-hidden">
                     <table className="w-full text-sm">
-                        <thead className="bg-brand-soft text-gray-500 uppercase text-xs tracking-wider">
+                        <thead className="bg-brand-soft text-brand-muted uppercase text-xs tracking-wider">
                             <tr>
                                 <th className="px-6 py-3 text-left">Descripción</th>
                                 <th className="px-6 py-3 text-left">Monto</th>
@@ -95,17 +91,17 @@ const Ingresos = () => {
                                     <td className="px-6 py-4 text-brand-text">
                                         {recurrenciaLabel[ing.recurrencia]}
                                     </td>
-                                    <td className="px-6 py-4 text-gray-500">{ing.fecha}</td>
+                                    <td className="px-6 py-4 text-brand-muted">{ing.fecha}</td>
                                     <td className="px-6 py-4 flex justify-end gap-2">
                                         <button
                                             onClick={() => handleEdit(ing)}
-                                            className="p-2 rounded-lg hover:bg-brand-soft text-gray-400 hover:text-brand-primary transition"
+                                            className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition"
                                         >
                                             <Pencil size={16} />
                                         </button>
                                         <button
                                             onClick={() => handleDelete(ing.id)}
-                                            className="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition"
+                                            className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-brand-subtle hover:text-red-500 transition"
                                         >
                                             <Trash2 size={16} />
                                         </button>

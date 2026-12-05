@@ -34,16 +34,16 @@ export const DeudaModal = ({ deuda, onClose, onSaved }) => {
     };
 
     const input = "w-full px-4 py-2.5 rounded-xl border border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm";
-    const label = "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5";
+    const label = "block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5";
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-brand-panel rounded-2xl shadow-2xl w-full max-w-md p-6 border border-brand-soft">
+            <div className="bg-brand-surface rounded-2xl shadow-2xl w-full max-w-md p-6 border border-brand-soft">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-lg font-bold text-brand-text">
                         {isEditing ? 'Editar Deuda' : 'Nueva Deuda'}
                     </h2>
-                    <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-brand-soft text-gray-400">
+                    <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-brand-soft text-brand-subtle">
                         <X size={18}/>
                     </button>
                 </div>
@@ -106,7 +106,7 @@ export const DeudaModal = ({ deuda, onClose, onSaved }) => {
                 </div>
 
                 <div className="flex justify-end gap-3 mt-6">
-                    <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-gray-500 hover:bg-brand-soft transition">
+                    <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-brand-muted hover:bg-brand-soft transition">
                         Cancelar
                     </button>
                     <button onClick={handleSubmit} disabled={loading}

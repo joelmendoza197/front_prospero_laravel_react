@@ -14,6 +14,9 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
         : 0;
     const total = parseFloat(presupuesto.monto_asignado) || 0;
     const fmt = (n) => parseFloat(n || 0).toLocaleString('es-EC', { minimumFractionDigits: 2 });
+    // Saldo = presupuestado - gastado. Se calcula en vivo para reflejar ediciones del monto.
+    // "gastado" lo envía el backend (0 hasta que exista el módulo de gastos).
+    const saldoItem = (item) => parseFloat(item.monto_presupuestado || 0) - parseFloat(item.gastado || 0);
 
     // Actualización local optimista
     const actualizarLocal = (id, campo, valor) => {
@@ -41,7 +44,6 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                 nombre:               item.nombre,
                 porcentaje:           item.porcentaje,
                 monto_presupuestado:  item.monto_presupuestado,
-                monto_real:           item.monto_real,
                 completado:           item.completado,
                 orden:                item.orden,
             });
@@ -65,7 +67,6 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                 nombre:               updated.nombre,
                 porcentaje:           updated.porcentaje,
                 monto_presupuestado:  updated.monto_presupuestado,
-                monto_real:           updated.monto_real,
                 completado:           updated.completado,
                 orden:                updated.orden,
             });
@@ -84,7 +85,6 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                 nombre:              nuevoNombre,
                 porcentaje:          0,
                 monto_presupuestado: 0,
-                monto_real:          0,
                 completado:          false,
             });
             setItems(prev => [...prev, nuevoItem]);
@@ -107,40 +107,21 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
     const totalPresupuestado = items.reduce((s, i) => s + parseFloat(i.monto_presupuestado || 0), 0);
     
     
-    const [sobranteReal, setSobranteReal] = useState(
-        parseFloat(presupuesto.sobrante_real || 0)
-    );
-    const [guardandoSobrante, setGuardandoSobrante] = useState(false);
+    // Saldo total del plan = saldo de cada categoría + sobrante sin asignar
+    const totalSaldo = items.reduce((s, i) => s + saldoItem(i), 0) + sobrante;
 
-    const guardarSobranteReal = async (valor) => {
-        setGuardandoSobrante(true);
-        try {
-            await presupuestoService.update(presupuesto.id, {
-                nombre:          presupuesto.nombre,
-                mes:             presupuesto.mes,
-                monto_asignado:  presupuesto.monto_asignado,
-                sobrante_real:   parseFloat(valor) || 0,
-            });
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setGuardandoSobrante(false);
-        }
-    };
-    const totalReal = items.reduce((s, i) => s + parseFloat(i.monto_real || 0), 0)+ sobranteReal;
-    
     useEffect(() => {
-        const total = items.reduce((s, i) => s + parseFloat(i.monto_real || 0), 0) + sobranteReal;
-        onSaldoChange?.(presupuesto.id, total);
-    }, [items, sobranteReal]);
+        onSaldoChange?.(presupuesto.id, totalSaldo);
+    }, [totalSaldo]);
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-sm">
-                <thead className="bg-brand-soft/40 text-gray-500 uppercase text-xs tracking-wider">
+                <thead className="bg-brand-soft/40 text-brand-muted uppercase text-xs tracking-wider">
                     <tr>
                         <th className="px-4 py-3 text-right w-20">%</th>
                         <th className="px-4 py-3 text-right w-32">Presupuestado</th>
-                        <th className="px-4 py-3 text-right w-32">Real</th>
+                        <th className="px-4 py-3 text-right w-32">Saldo</th>
                         <th className="px-4 py-3 text-left">Categoría</th>
                         <th className="px-4 py-3 text-center w-20">✓</th>
                         <th className="px-4 py-3 w-10"></th>
@@ -161,7 +142,7 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                                     disabled={item.completado}
                                     className="w-16 text-right px-2 py-1 text-xs rounded-lg border border-brand-soft bg-brand-bg text-brand-text disabled:opacity-40 focus:outline-none focus:ring-1 focus:ring-brand-primary"
                                 />
-                                <span className="text-gray-400 ml-1 text-xs">%</span>
+                                <span className="text-brand-subtle ml-1 text-xs">%</span>
                             </td>
 
                             {/* Monto presupuestado */}
@@ -176,15 +157,14 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                                 />
                             </td>
 
-                            {/* Monto real */}
+                            {/* Saldo (solo lectura): presupuestado - gastado */}
                             <td className="px-4 py-2 text-right">
-                                <input
-                                    type="number" step="0.01"
-                                    value={parseFloat(item.monto_real || 0).toFixed(2)}
-                                    onChange={e => actualizarLocal(item.id, 'monto_real', e.target.value)}
-                                    onBlur={() => guardarItem(item)}
-                                    className="w-24 text-right px-2 py-1 text-xs rounded-lg border border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary"
-                                />
+                                <span
+                                    title="Se calcula automáticamente: presupuestado − gastos de esta categoría"
+                                    className={`inline-block w-24 text-right px-2 py-1 text-xs font-semibold tabular-nums
+                                        ${saldoItem(item) < 0 ? 'text-red-400' : 'text-brand-text'}`}>
+                                    {fmt(saldoItem(item))}
+                                </span>
                             </td>
 
                             {/* Nombre */}
@@ -192,7 +172,7 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                                 <div className="flex items-center gap-2">
                                     {item.nombre}
                                     {guardando === item.id && (
-                                        <span className="text-xs text-gray-400 animate-pulse">guardando...</span>
+                                        <span className="text-xs text-brand-subtle animate-pulse">guardando...</span>
                                     )}
                                 </div>
                             </td>
@@ -203,7 +183,7 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                                     className={`w-6 h-6 rounded border-2 flex items-center justify-center mx-auto transition
                                         ${item.completado
                                             ? 'bg-brand-primary border-brand-primary text-white'
-                                            : 'border-gray-400 hover:border-brand-primary'}`}>
+                                            : 'border-brand-subtle hover:border-brand-primary'}`}>
                                     {item.completado && <Check size={12}/>}
                                 </button>
                             </td>
@@ -211,7 +191,7 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                             {/* Eliminar */}
                             <td className="px-4 py-2 text-center">
                                 <button onClick={() => eliminarItem(item.id)}
-                                    className="p-1 rounded hover:bg-red-50 text-gray-300 hover:text-red-500 transition">
+                                    className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/30 text-brand-subtle hover:text-red-500 transition">
                                     <Trash2 size={14}/>
                                 </button>
                             </td>
@@ -246,16 +226,10 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                             </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                            <input
-                                type="number"
-                                step="0.01"
-                                value={sobranteReal}
-                                onChange={e => setSobranteReal(parseFloat(e.target.value) || 0)}
-                                onBlur={e => guardarSobranteReal(e.target.value)}
-                                className={`w-24 text-right px-2 py-1 text-xs rounded-lg border border-brand-soft 
-                                    bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary
-                                    ${guardandoSobrante ? 'opacity-50' : ''}`}
-                            />
+                            <span className={`inline-block w-24 text-right px-2 py-1 text-xs font-semibold tabular-nums
+                                ${sobrante >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                {fmt(sobrante)}
+                            </span>
                         </td>
 
                         <td className="px-4 py-3 text-left">
@@ -273,14 +247,14 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                 {/* Totales */}
                 <tfoot className="bg-brand-soft/40 font-bold text-brand-text text-sm">
                     <tr>
-                        <td className="px-4 py-3 text-right text-gray-400">
+                        <td className="px-4 py-3 text-right text-brand-subtle">
                             {parseFloat(presupuesto.monto_asignado) > 0
                                 ? `${((totalPresupuestado / parseFloat(presupuesto.monto_asignado)) * 100).toFixed(1)}%`
                                 : '—'}
                         </td>
                         <td className="px-4 py-3 text-right text-blue-400">${fmt(totalPresupuestado)}</td>
-                        <td className="px-4 py-3 text-right text-orange-400">${fmt(totalReal)}</td>
-                        <td className="px-4 py-3 text-left text-gray-400">
+                        <td className="px-4 py-3 text-right text-orange-400">${fmt(totalSaldo)}</td>
+                        <td className="px-4 py-3 text-left text-brand-subtle">
                             Asignado: <span className="text-brand-text">${fmt(presupuesto.monto_asignado)}</span>
                         </td>
                         <td colSpan={2}></td>

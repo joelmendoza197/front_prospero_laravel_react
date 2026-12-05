@@ -55,7 +55,7 @@ export const UserMenu = () => {
                         className="w-full flex items-center gap-3 p-4 text-brand-text hover:bg-brand-soft transition-colors border-b border-brand-soft"
                         onClick={() => navigate('/settings')}
                     >
-                        <Settings size={18} className="text-gray-400" />
+                        <Settings size={18} className="text-brand-subtle" />
                         <span className="font-medium text-sm">Configuracion</span>
                     </button>
                     <button 
