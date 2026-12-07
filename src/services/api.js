@@ -1,18 +1,2 @@
-import axios from 'axios';
-
-const api = axios.create({
-    baseURL: 'http://localhost:8000/api', // Tu backend Laravel
-});
-
-api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            localStorage.removeItem('token');
-            window.location.href = '/login';
-        }
-        return Promise.reject(error);
-    }
-);
-
-export default api;
+// Se mantiene por compatibilidad: todo usa el cliente único de src/api/axios.js
+export { default } from '../api/axios';

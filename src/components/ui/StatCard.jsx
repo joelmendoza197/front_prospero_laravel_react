@@ -1,6 +1,7 @@
 // src/components/ui/StatCard.jsx
 import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
 import { fmtMoney } from '../dashboard/format';
+import { Skeleton } from './Skeleton';
 
 export const EjemploBadge = () => (
     <span
@@ -41,7 +42,7 @@ export const StatCard = ({ title, amount, variacion, invertir = false, ejemplo =
             <span className="text-sm font-medium text-brand-muted truncate">{title}</span>
 
             {loading ? (
-                <div className="h-8 w-32 rounded-lg bg-brand-soft animate-pulse" />
+                <Skeleton className="h-8 w-32" />
             ) : (
                 <span className="text-2xl font-bold text-brand-text tabular-nums truncate">{fmtMoney(amount)}</span>
             )}

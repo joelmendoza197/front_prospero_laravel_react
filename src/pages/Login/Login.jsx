@@ -4,11 +4,29 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { useLogin } from './useLogin';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { tomarMotivoCierre } from '../../auth/session';
+import api from '../../services/api';
+import { ReenviarCorreo } from '../../components/auth/ReenviarCorreo';
 
 const Login = () => {
-    const { values, errors, handleChange, handleLogin } = useLogin();
+    const { values, errors, sinConfirmar, handleChange, handleLogin } = useLogin();
+    // Aviso de por qué se cerró la sesión (inactividad o token vencido); se muestra una vez
+    const [motivo] = useState(tomarMotivoCierre);
     return (
         <AuthLayout title="Bienvenido de nuevo" subtitle="...">
+            {motivo && (
+                <div role="status" className="mb-6 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300 text-sm">
+                    {motivo}
+                </div>
+            )}
+            {sinConfirmar && (
+                <div role="alert" className="mb-6 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300 text-sm">
+                    <p>Tu cuenta aún no está confirmada. Abre el enlace que enviamos a <strong>{sinConfirmar}</strong>.</p>
+                    <ReenviarCorreo className="mt-2" texto="Enviar un nuevo enlace"
+                        onReenviar={() => api.post('/reenviar-verificacion', { email: sinConfirmar })} />
+                </div>
+            )}
             {/* 2. Añadir el onSubmit al formulario */}
             <form onSubmit={handleLogin} className="space-y-6">
                 <Input 

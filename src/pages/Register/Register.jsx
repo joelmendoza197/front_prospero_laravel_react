@@ -4,11 +4,12 @@ import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { User, Home as HomeIcon, Mail, Lock, Eye } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import { MailCheck } from 'lucide-react';
+import { ReenviarCorreo } from '../../components/auth/ReenviarCorreo';
 
 const Register = () => {
-    const navigate = useNavigate();
 
     // Estado inicial limpio
     const initialFormState = {
@@ -20,6 +21,9 @@ const Register = () => {
     };
     const [formData, setFormData] = useState(initialFormState);
     const [errors, setErrors] = useState({});
+    const [enviadoA, setEnviadoA] = useState(null); // correo al que se mandó la confirmación
+    const [falloEnvio, setFalloEnvio] = useState(false); // la cuenta se creó pero el correo no salió
+    const [enviando, setEnviando] = useState(false);
     
     
     const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,26 +32,47 @@ const Register = () => {
         e.preventDefault();
         setErrors({});
 
+        setEnviando(true);
         try {
-            // Petición a tu API de Laravel
-            await api.post('/register', formData);
-
-            // 1. Limpiar el formulario
+            // La cuenta se crea pendiente: hay que confirmarla desde el correo
+            const { data } = await api.post('/register', formData);
             setFormData(initialFormState);
-
-            // 2. Notificación opcional de éxito
-            alert("¡Registro exitoso! Ahora puedes iniciar sesión.");
-
-            // 3. Redirección automática al Login
-            navigate('/'); 
-
+            setEnviadoA(data.email);
+            setFalloEnvio(data.correo_enviado === false);
         } catch (err) {
-            // Manejo de errores de validación desde Laravel/PostgreSQL
             if (err.response?.status === 422) {
                 setErrors(err.response.data.errors);
+            } else {
+                setErrors({ email: [err.response?.data?.message || 'No se pudo crear la cuenta. Intenta de nuevo.'] });
             }
+        } finally {
+            setEnviando(false);
         }
     };
+
+    if (enviadoA) {
+        return (
+            <AuthLayout isRegister title="Revisa tu correo" subtitle="Falta un paso para activar tu cuenta">
+                <div className="flex flex-col gap-4">
+                    <MailCheck size={44} className="text-brand-primary" />
+                    {falloEnvio ? (
+                        <p role="alert" className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300 text-sm">
+                            Tu cuenta <strong>{enviadoA}</strong> se creó, pero no pudimos enviar el correo de confirmación.
+                            Pide otro con el botón de abajo en unos minutos.
+                        </p>
+                    ) : (
+                        <p className="text-brand-text">
+                            Te enviamos un enlace de confirmación a <strong>{enviadoA}</strong>.
+                            Ábrelo para activar tu cuenta; vence en 24 horas.
+                        </p>
+                    )}
+                    <p className="text-sm text-brand-muted">¿No te llegó? Revisa la carpeta de spam o pide otro.</p>
+                    <ReenviarCorreo onReenviar={() => api.post('/reenviar-verificacion', { email: enviadoA })} />
+                    <Link to="/" className="mt-4 text-sm text-brand-primary font-bold hover:underline">Volver a iniciar sesión</Link>
+                </div>
+            </AuthLayout>
+        );
+    }
 
     return (
         <AuthLayout isRegister title="Crea tu cuenta" subtitle="Comienza a administrar las finanzas de tu hogar hoy">
@@ -71,8 +96,8 @@ const Register = () => {
                     </label>
                 </div>
 
-                <Button type="submit">
-                    Crear cuenta →
+                <Button type="submit" disabled={enviando}>
+                    {enviando ? 'Creando cuenta...' : 'Crear cuenta →'}
                 </Button>
 
                 <div className="relative my-8 text-center text-[10px] font-bold text-brand-subtle uppercase tracking-widest">

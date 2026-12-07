@@ -1,10 +1,9 @@
 import { Navigate } from 'react-router-dom';
+import { haySesion, LOGIN_PATH } from '../auth/session';
 
 const ProtectedRoute = ({ children }) => {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-        return <Navigate to="/" replace />;
+    if (!haySesion()) {
+        return <Navigate to={LOGIN_PATH} replace />;
     }
     
     return children;

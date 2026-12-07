@@ -5,12 +5,12 @@ import { ChevronRight } from 'lucide-react';
 import { useSidebar } from './SidebarContext';
 import { SidebarToggleButton } from './SidebarToggleButton';
 import { ThemeToggle } from '../ui/ThemeTooggle';
-import { NAV_ITEMS } from './navItems';
+import { NAV_ITEMS, PAGINAS_EXTRA } from './navItems';
 
 export const Navbar = () => {
     const { isCollapsed, onToggle } = useSidebar();
     const { pathname } = useLocation();
-    const actual = NAV_ITEMS.find((item) => pathname.startsWith(item.to));
+    const actual = [...NAV_ITEMS, ...PAGINAS_EXTRA].find((item) => pathname.startsWith(item.to));
     const Icon = actual?.icon;
 
     return (

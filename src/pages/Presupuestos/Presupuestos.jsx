@@ -1,9 +1,14 @@
 // src/pages/Presupuestos/Presupuestos.jsx
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { presupuestoService } from '../../services/presupuestoService';
 import { PresupuestoPlanilla } from './PresupuestoPlanilla';
 import { PresupuestoModal } from './PresupuestoModal';
-import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, BookmarkPlus } from 'lucide-react';
+import { MonthPicker } from '../../components/ui/MonthPicker';
+import { PlantillaModal } from './PlantillaModal';
+import { CierreMesCard } from './CierreMes';
+import { Cargando, Skeleton, SkeletonPanel } from '../../components/ui/Skeleton';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -14,6 +19,9 @@ const Presupuestos = () => {
     const [data, setData] = useState({
         presupuestos: [],
         total_ingresos: 0,
+        retiros_ahorro: 0,
+        saldo_anterior: 0,
+        cerrado: false,
         total_asignado: 0,
         disponible: 0,
     });
@@ -41,15 +49,22 @@ const Presupuestos = () => {
 
     useEffect(() => { fetchData(); }, [mes]);
 
-    const navegarMes = (dir) => {
-        const [y, m] = mes.split('-').map(Number);
-        const fecha = new Date(y, m - 1 + dir);
-        setMes(`${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}`);
-    };
+    const [plantillaDe, setPlantillaDe] = useState(null); // plan que se guarda como plantilla
+    const [aviso, setAviso] = useState(null);
+    useEffect(() => {
+        if (!aviso) return;
+        const t = setTimeout(() => setAviso(null), 3500);
+        return () => clearTimeout(t);
+    }, [aviso]);
 
     const handleDelete = async (id) => {
         if (!window.confirm('¿Eliminar este presupuesto?')) return;
-        await presupuestoService.delete(id);
+        try {
+            await presupuestoService.delete(id);
+        } catch (e) {
+            // Ej.: el presupuesto tiene gastos registrados
+            window.alert(e.response?.data?.message || 'No se pudo eliminar el presupuesto.');
+        }
         fetchData();
     };
 
@@ -61,6 +76,9 @@ const Presupuestos = () => {
     const nombreMes = `${MESES[parseInt(mesNum) - 1]} ${anio}`;
     
     const totalSaldo = Object.values(saldosReales).reduce((s, v) => s + v, 0);
+    // Ingresos + retiros de ahorro - lo ya asignado
+    const sinSaldo = parseFloat(data.disponible) <= 0;
+    const cerrado = !!data.cerrado; // mes cerrado: solo lectura
     const handleSaldoChange = (presupuestoId, nuevoSaldo) => {
         setSaldosReales(prev => ({ ...prev, [presupuestoId]: nuevoSaldo }));
     };
@@ -75,29 +93,47 @@ const Presupuestos = () => {
                     </div>
                 </div>
                 <button onClick={() => { setEditando(null); setModalOpen(true); }}
-                    className="flex items-center gap-2 bg-brand-primary text-white px-4 py-2 rounded-xl hover:opacity-90 transition">
+                    disabled={sinSaldo || cerrado}
+                    title={cerrado ? 'El mes está cerrado' : sinSaldo ? 'No hay saldo para presupuestar' : undefined}
+                    className="flex items-center gap-2 bg-brand-primary text-white px-4 py-2 rounded-xl hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                     <Plus size={18}/> Nuevo Plan
                 </button>
             </header>
 
-            {/* Navegador de mes */}
-            <div className="flex items-center justify-between bg-brand-surface border border-brand-soft rounded-2xl px-6 py-4 mb-6 shadow">
-                <button onClick={() => navegarMes(-1)} className="p-2 rounded-lg hover:bg-brand-soft transition text-brand-subtle">
-                    <ChevronLeft size={20}/>
-                </button>
-                <div className="text-center">
-                    <p className="text-lg font-bold text-brand-text capitalize">{nombreMes}</p>
-                    <p className="text-xs text-brand-subtle">Total ingresos del mes:
-                        <span className="text-green-500 font-semibold ml-1">${fmt(data.total_ingresos)}</span>
-                    </p>
+            {/* Sin saldo no se puede presupuestar: primero un ingreso o un retiro de ahorros */}
+            {!loading && sinSaldo && !cerrado && (
+                <div className="mb-6 p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300 text-sm flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span>No hay saldo para presupuestar en {nombreMes}. Registra primero un ingreso o retira parte de tus ahorros.</span>
+                    <span className="flex gap-3 font-semibold">
+                        <Link to="/ingresos" className="underline hover:no-underline">Registrar ingreso</Link>
+                        <Link to="/ahorros" className="underline hover:no-underline">Ir a Ahorros</Link>
+                    </span>
                 </div>
-                <button onClick={() => navegarMes(1)} className="p-2 rounded-lg hover:bg-brand-soft transition text-brand-subtle">
-                    <ChevronRight size={20}/>
-                </button>
-            </div>
+            )}
+
+            {/* Navegador de mes: flechas o listas de mes y año */}
+            <MonthPicker mes={mes} onChange={setMes}>
+                Total ingresos del mes:
+                <span className="text-green-500 font-semibold ml-1">${fmt(data.total_ingresos)}</span>
+                {parseFloat(data.retiros_ahorro) > 0 && (
+                    <span className="ml-1">+ <span className="font-semibold text-brand-primary">${fmt(data.retiros_ahorro)}</span> retirados de ahorros</span>
+                )}
+                {parseFloat(data.saldo_anterior) > 0 && (
+                    <span className="ml-1">+ <span className="font-semibold text-brand-primary">${fmt(data.saldo_anterior)}</span> del mes anterior</span>
+                )}
+            </MonthPicker>
+
+            {/* Mes pasado: cerrarlo para reutilizar el sobrante (o ver su cierre) */}
+            <CierreMesCard mes={mes} onCambio={fetchData} onAviso={setAviso} />
+
+            {aviso && (
+                <div role="status" className="mb-6 p-3 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300 text-sm">
+                    {aviso}
+                </div>
+            )}
 
             {/* Resumen general */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {[
                     {
                         label: 'Total Ingresos del Mes',
@@ -122,13 +158,17 @@ const Presupuestos = () => {
                 ].map(({ label, valor, color }) => (
                     <div key={label} className="bg-brand-surface border border-brand-soft rounded-2xl p-4 shadow">
                         <p className="text-xs text-brand-subtle uppercase tracking-wider mb-1">{label}</p>
-                        <p className={`text-xl font-bold ${color}`}>${fmt(valor)}</p>
+                        {loading ? <Skeleton className="h-7 w-28" /> : <p className={`text-xl font-bold ${color}`}>${fmt(valor)}</p>}
                     </div>
                 ))}
             </div>
 
             {/* Planillas */}
-            {loading ? <p className="text-brand-subtle">Cargando...</p> : data.presupuestos.length === 0 ? (
+            {loading ? (
+                <Cargando etiqueta="Cargando presupuestos…" className="flex flex-col gap-6">
+                    <SkeletonPanel filas={6} columnas={5} />
+                </Cargando>
+            ) : data.presupuestos.length === 0 ? (
                 <div className="text-center py-16 text-brand-subtle">
                     <p className="text-lg">No hay presupuestos para este mes</p>
                     <p className="text-sm mt-1">Crea un nuevo plan para comenzar</p>
@@ -136,7 +176,9 @@ const Presupuestos = () => {
             ) : (
                 <div className="flex flex-col gap-6">
                     {data.presupuestos.map(presupuesto => (
-                        <div key={presupuesto.id} className="bg-brand-surface border border-brand-soft rounded-2xl shadow overflow-hidden">
+                        // fieldset disabled: en un mes cerrado bloquea todos los campos y botones del plan
+                        <fieldset key={presupuesto.id} disabled={cerrado} className="min-w-0 m-0 p-0 border-0">
+                        <div className="bg-brand-surface border border-brand-soft rounded-2xl shadow overflow-hidden">
                             {/* Cabecera del plan */}
                             <div className="flex justify-between items-center px-6 py-4 border-b border-brand-soft">
                                 <div>
@@ -146,7 +188,11 @@ const Presupuestos = () => {
                                     </p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => { setEditando(presupuesto); setModalOpen(true); }}
+                                    <button onClick={() => setPlantillaDe(presupuesto)} title="Guardar como plantilla"
+                                        className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition">
+                                        <BookmarkPlus size={16}/>
+                                    </button>
+                                    <button onClick={() => { setEditando(presupuesto); setModalOpen(true); }} title="Editar plan"
                                         className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition">
                                         <Pencil size={16}/>
                                     </button>
@@ -163,8 +209,14 @@ const Presupuestos = () => {
                                 onSaldoChange={handleSaldoChange}
                             />
                         </div>
+                        </fieldset>
                     ))}
                 </div>
+            )}
+
+            {plantillaDe && (
+                <PlantillaModal presupuesto={plantillaDe} onClose={() => setPlantillaDe(null)}
+                    onSaved={(nombre) => { setPlantillaDe(null); setAviso(`Plantilla «${nombre}» guardada. Ya puedes usarla al crear un nuevo plan.`); }} />
             )}
 
             {modalOpen && (

@@ -2,7 +2,9 @@
 import { useState, useEffect } from 'react';
 import { ingresoService } from '../../services/ingresoService';
 import { IngresoModal } from './IngresoModal';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Pencil, Trash2, PiggyBank } from 'lucide-react';
+import { Cargando, SkeletonTable } from '../../components/ui/Skeleton';
 
 const Ingresos = () => {
     const [ingresos, setIngresos] = useState([]);
@@ -25,7 +27,11 @@ const Ingresos = () => {
 
     const handleDelete = async (id) => {
         if (!window.confirm('¿Eliminar este ingreso?')) return;
-        await ingresoService.delete(id);
+        try {
+            await ingresoService.delete(id);
+        } catch (e) {
+            window.alert(e.response?.data?.message || 'No se pudo eliminar el ingreso.');
+        }
         fetchIngresos();
     };
 
@@ -66,7 +72,9 @@ const Ingresos = () => {
 
             {/* Tabla */}
             {loading ? (
-                <p className="text-brand-subtle">Cargando...</p>
+                <Cargando etiqueta="Cargando ingresos…" className="bg-brand-surface rounded-2xl shadow border border-brand-soft overflow-hidden">
+                    <SkeletonTable filas={6} columnas={5} />
+                </Cargando>
             ) : ingresos.length === 0 ? (
                 <p className="text-brand-subtle">No hay ingresos registrados.</p>
             ) : (
@@ -84,8 +92,24 @@ const Ingresos = () => {
                         <tbody className="divide-y divide-brand-soft">
                             {ingresos.map((ing) => (
                                 <tr key={ing.id} className="hover:bg-brand-soft/50 transition-colors">
-                                    <td className="px-6 py-4 text-brand-text">{ing.descripcion}</td>
-                                    <td className="px-6 py-4 text-green-500 font-semibold">
+                                    <td className="px-6 py-4 text-brand-text">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            {ing.descripcion}
+                                            {ing.tipo === 'saldo_anterior' && (
+                                                <span title="Sobrante de un mes cerrado: suma al saldo para presupuestar, no cuenta como ingreso"
+                                                    className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-primary">
+                                                    Saldo mes anterior
+                                                </span>
+                                            )}
+                                            {ing.tipo === 'retiro_ahorro' && (
+                                                <span title="Dinero retirado de tus ahorros: suma al saldo para presupuestar, no cuenta como ingreso"
+                                                    className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-primary">
+                                                    <PiggyBank size={11} /> Retiro de ahorro
+                                                </span>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td className={`px-6 py-4 font-semibold ${ing.tipo !== 'ingreso' ? 'text-brand-primary' : 'text-green-500'}`}>
                                         ${parseFloat(ing.monto).toLocaleString('es-EC', { minimumFractionDigits: 2 })}
                                     </td>
                                     <td className="px-6 py-4 text-brand-text">
@@ -93,6 +117,15 @@ const Ingresos = () => {
                                     </td>
                                     <td className="px-6 py-4 text-brand-muted">{ing.fecha}</td>
                                     <td className="px-6 py-4 flex justify-end gap-2">
+                                        {ing.tipo === 'retiro_ahorro' ? (
+                                            <Link to="/ahorros" className="text-xs text-brand-subtle hover:text-brand-primary underline py-2">
+                                                Gestionar en Ahorros
+                                            </Link>
+                                        ) : ing.tipo === 'saldo_anterior' ? (
+                                            <Link to="/presupuestos" className="text-xs text-brand-subtle hover:text-brand-primary underline py-2">
+                                                Ver cierre en Presupuestos
+                                            </Link>
+                                        ) : (<>
                                         <button
                                             onClick={() => handleEdit(ing)}
                                             className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition"
@@ -105,6 +138,7 @@ const Ingresos = () => {
                                         >
                                             <Trash2 size={16} />
                                         </button>
+                                        </>)}
                                     </td>
                                 </tr>
                             ))}

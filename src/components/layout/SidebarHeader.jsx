@@ -1,23 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useUsuario } from '../../hooks/useUsuario';
 import { TrendingUp } from 'lucide-react';
 
 export const SidebarHeader = ({ isCollapsed }) => {
-    const [householdName, setHouseholdName] = useState('Mi Hogar');
-
-    useEffect(() => {
-        const storedUser = localStorage.getItem('user_data');
-        if (storedUser) {
-            try {
-                const user = JSON.parse(storedUser);
-                setHouseholdName(user.household_name
-                    ? `Familia ${user.household_name}`
-                    : `Hogar de: ${user.name}`
-                );
-            } catch (error) {
-                console.error("Error al cargar datos:", error);
-            }
-        }
-    }, []);
+    const usuario = useUsuario();
+    const householdName = usuario?.household_name
+        ? `Familia ${usuario.household_name}`
+        : usuario ? `Hogar de: ${usuario.name}` : 'Mi Hogar';
 
     return (
         <div className={`flex items-center gap-3 px-2 mb-6 transition-all duration-300 ${isCollapsed ? 'justify-center' : 'flex-row'}`}>

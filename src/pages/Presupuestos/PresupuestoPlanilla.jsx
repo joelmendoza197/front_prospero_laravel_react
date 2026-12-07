@@ -1,7 +1,7 @@
 // src/pages/Presupuestos/PresupuestoPlanilla.jsx
 import { useState, useEffect } from 'react';
 import { presupuestoService } from '../../services/presupuestoService';
-import { Plus, Trash2, Check, X } from 'lucide-react';
+import { Plus, Trash2, Check, PiggyBank, Lock } from 'lucide-react';
 
 export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado, onSaldoChange }) => {
     const [items, setItems] = useState(presupuesto.items || []);
@@ -50,7 +50,9 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
             // ✅ NO llama onActualizado() — solo actualiza el estado local
         } catch (e) {
             console.error('Error al guardar:', e);
-            // Opcional: revertir cambio si falla
+            // Ej.: el monto quedó por debajo de lo ya gastado en la categoría
+            window.alert(e.response?.data?.message || 'No se pudo guardar el cambio.');
+            onActualizado(); // recarga para revertir el valor
         } finally {
             setGuardando(null);
         }
@@ -99,8 +101,9 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
             await presupuestoService.deleteItem(presupuesto.id, itemId);
             //onActualizado(); // Sincroniza con padre
         } catch (e) {
-            // Revertir si falla
-            onActualizado();
+            // Ej.: la categoría tiene gastos registrados
+            window.alert(e.response?.data?.message || 'No se pudo eliminar la categoría.');
+            onActualizado(); // revertir
         }
     };
 
@@ -170,7 +173,14 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                             {/* Nombre */}
                             <td className="px-4 py-2 text-brand-text font-medium">
                                 <div className="flex items-center gap-2">
+                                    {item.es_ahorro && <PiggyBank size={15} className="text-brand-primary shrink-0" />}
                                     {item.nombre}
+                                    {item.es_ahorro && (
+                                        <span title="Categoría fija: se usa desde el módulo de Ahorros. Puedes editar su % y monto."
+                                            className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-muted">
+                                            Fija
+                                        </span>
+                                    )}
                                     {guardando === item.id && (
                                         <span className="text-xs text-brand-subtle animate-pulse">guardando...</span>
                                     )}
@@ -190,10 +200,16 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
 
                             {/* Eliminar */}
                             <td className="px-4 py-2 text-center">
-                                <button onClick={() => eliminarItem(item.id)}
-                                    className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/30 text-brand-subtle hover:text-red-500 transition">
-                                    <Trash2 size={14}/>
-                                </button>
+                                {item.es_ahorro ? (
+                                    <span title="La categoría Ahorros no se puede eliminar" className="inline-flex p-1 text-brand-subtle/60">
+                                        <Lock size={14}/>
+                                    </span>
+                                ) : (
+                                    <button onClick={() => eliminarItem(item.id)}
+                                        className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/30 text-brand-subtle hover:text-red-500 transition">
+                                        <Trash2 size={14}/>
+                                    </button>
+                                )}
                             </td>
                         </tr>
                     ))}

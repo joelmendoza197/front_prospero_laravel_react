@@ -26,13 +26,17 @@ export const ChartTooltip = ({ active, payload, label, labelFormatter }) => {
             {label !== undefined && (
                 <p className="text-brand-muted mb-1">{labelFormatter ? labelFormatter(label) : label}</p>
             )}
-            {payload.map((p) => (
-                <p key={p.dataKey ?? p.name} className="flex items-center gap-2 font-semibold text-brand-text tabular-nums">
-                    <span className="w-2 h-2 rounded-full" style={{ background: p.payload?.fill ?? p.color }} />
-                    {p.payload?.nombre && <span className="font-normal text-brand-muted">{p.payload.nombre}</span>}
-                    {fmtMoney(p.value)}
-                </p>
-            ))}
+            {payload.filter((p) => p.value !== null && p.value !== undefined).map((p) => {
+                // Pastel: nombre de la porción. Varias series: nombre de la serie.
+                const nombre = p.payload?.nombre ?? (payload.length > 1 ? p.name : null);
+                return (
+                    <p key={p.dataKey ?? p.name} className="flex items-center gap-2 font-semibold text-brand-text tabular-nums">
+                        <span className="w-2 h-2 rounded-full" style={{ background: p.payload?.fill ?? p.color }} />
+                        {nombre && <span className="font-normal text-brand-muted">{nombre}</span>}
+                        {fmtMoney(p.value)}
+                    </p>
+                );
+            })}
         </div>
     );
 };

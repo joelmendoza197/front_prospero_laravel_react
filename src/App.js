@@ -3,17 +3,25 @@ import Login from './pages/Login/Login';
 import Register from './pages/Register/Register'; // Importa el nuevo componente
 import Dashboard from './pages/Dashboard/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import PublicRoute from './components/PublicRoute';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import Ingresos from './pages/Ingresos/Ingresos';
 import Deudas from './pages/Deudas/Deudas';
 import Presupuestos from './pages/Presupuestos/Presupuestos';
+import Gastos from './pages/Gastos/Gastos';
+import Ahorros from './pages/Ahorros/Ahorros';
+import Metas from './pages/Metas/Metas';
+import Configuracion from './pages/Configuracion/Configuracion';
+import VerificarCorreo from './pages/VerificarCorreo/VerificarCorreo';
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
+        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+        {/* Enlace del correo de confirmación: accesible con o sin sesión */}
+        <Route path="/verificar-correo" element={<VerificarCorreo />} />
         <Route 
           path="/dashboard" 
           element={
@@ -41,6 +49,34 @@ function App() {
             </DashboardLayout>
           </ProtectedRoute>
         }/>
+        <Route path="/ahorros" element={
+          <ProtectedRoute>
+            <DashboardLayout>
+              <Ahorros />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }/>
+        <Route path="/metas" element={
+          <ProtectedRoute>
+            <DashboardLayout>
+              <Metas />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }/>
+        <Route path="/settings" element={
+          <ProtectedRoute>
+            <DashboardLayout>
+              <Configuracion />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }/>
+        <Route path="/gastos" element={
+          <ProtectedRoute>
+            <DashboardLayout>
+              <Gastos />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }/>
         <Route path="/presupuestos" element={
           <ProtectedRoute>
             <DashboardLayout>
@@ -48,6 +84,8 @@ function App() {
             </DashboardLayout>
           </ProtectedRoute>
         }/>
+        {/* Rutas desconocidas (p. ej. el antiguo /login): al Inicio si hay sesión, si no al login */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Router>
   );

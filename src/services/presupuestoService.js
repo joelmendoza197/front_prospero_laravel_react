@@ -9,4 +9,14 @@ export const presupuestoService = {
     createItem:   (id, data)          => api.post(`/presupuestos/${id}/items`, data),
     updateItem:   (id, itemId, data)  => api.put(`/presupuestos/${id}/items/${itemId}`, data),
     deleteItem:   (id, itemId)        => api.delete(`/presupuestos/${id}/items/${itemId}`),
+
+    // Plantillas
+    getPlantillas:   ()          => api.get('/plantillas'),
+    guardarPlantilla:(id, nombre, modo) => api.post(`/presupuestos/${id}/plantilla`, { nombre, modo }),
+    deletePlantilla: (id)        => api.delete(`/plantillas/${id}`),
+
+    // Cierre de mes
+    getCierre:   (mes)  => api.get(`/cierres/${mes}`),
+    cerrarMes:   (data) => api.post('/cierres', data),
+    reabrirMes:  (mes)  => api.delete(`/cierres/${mes}`),
 };

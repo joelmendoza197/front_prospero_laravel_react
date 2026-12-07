@@ -4,6 +4,7 @@ import { deudaService } from '../../services/deudaService';
 import { DeudaModal } from './DeudaModal';
 import { DeudaDetalle } from './DeudaDetalle';
 import { Plus, ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react';
+import { Cargando, Skeleton } from '../../components/ui/Skeleton';
 
 const Deudas = () => {
     const [deudas, setDeudas] = useState([]);
@@ -54,13 +55,27 @@ const Deudas = () => {
             {/* Resumen total */}
             <div className="bg-brand-surface border border-brand-soft rounded-2xl p-5 mb-6 flex justify-between items-center shadow">
                 <p className="text-brand-muted text-sm font-medium uppercase tracking-wider">Total en Deudas</p>
-                <p className="text-2xl font-bold text-red-500">
-                    ${totalPendiente.toLocaleString('es-EC', { minimumFractionDigits: 2 })}
-                </p>
+                {loading ? <Skeleton className="h-8 w-32" /> : (
+                    <p className="text-2xl font-bold text-red-500">
+                        ${totalPendiente.toLocaleString('es-EC', { minimumFractionDigits: 2 })}
+                    </p>
+                )}
             </div>
 
             {/* Lista de deudas */}
-            {loading ? <p className="text-brand-subtle">Cargando...</p> : (
+            {loading ? (
+                <Cargando etiqueta="Cargando deudas…" className="flex flex-col gap-4">
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="bg-brand-surface border border-brand-soft rounded-2xl shadow px-6 py-4 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <Skeleton className="h-8 w-8" />
+                                <div><Skeleton className="h-4 w-40 mb-2" /><Skeleton className="h-3 w-28" /></div>
+                            </div>
+                            <div className="flex items-center gap-4"><Skeleton className="h-5 w-24" /><Skeleton className="h-8 w-8" /><Skeleton className="h-8 w-8" /></div>
+                        </div>
+                    ))}
+                </Cargando>
+            ) : (
                 <div className="flex flex-col gap-4">
                     {deudas.map(deuda => (
                         <div key={deuda.id} className="bg-brand-surface border border-brand-soft rounded-2xl shadow overflow-hidden">

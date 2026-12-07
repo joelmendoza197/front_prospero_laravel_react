@@ -34,9 +34,8 @@ export const IngresoModal = ({ ingreso, onClose, onSaved }) => {
             }
             onSaved();
         } catch (err) {
-            if (err.response?.status === 422) {
-                setErrors(err.response.data.errors || {});
-            }
+            // Errores por campo, o un mensaje general (p. ej. mes cerrado o ingreso ya presupuestado)
+            setErrors(err.response?.data?.errors || { general: [err.response?.data?.message || 'No se pudo guardar el ingreso.'] });
         } finally {
             setLoading(false);
         }
@@ -90,6 +89,7 @@ export const IngresoModal = ({ ingreso, onClose, onSaved }) => {
                         <input name="fecha" type="date" value={form.fecha} onChange={handleChange}
                             className={inputClass} />
                         {errors.fecha && <p className="text-red-400 text-xs mt-1">{errors.fecha[0]}</p>}
+                        {errors.general && <p role="alert" className="text-red-500 text-xs mt-2">{errors.general[0]}</p>}
                     </div>
                 </div>
 
