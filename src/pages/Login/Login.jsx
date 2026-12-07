@@ -14,7 +14,7 @@ const Login = () => {
     // Aviso de por qué se cerró la sesión (inactividad o token vencido); se muestra una vez
     const [motivo] = useState(tomarMotivoCierre);
     return (
-        <AuthLayout title="Bienvenido de nuevo" subtitle="...">
+        <AuthLayout title="Bienvenido de nuevo" subtitle="Ingresa para ver el resumen de las finanzas de tu hogar.">
             {motivo && (
                 <div role="status" className="mb-6 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300 text-sm">
                     {motivo}
@@ -46,7 +46,7 @@ const Login = () => {
                 />
                 <div className="flex justify-end mt-2">
                     <Link 
-                    to="/forgot-password" 
+                    to="/recuperar-contrasena" 
                     /* CAMBIO: text-[#4a7c59] -> text-brand-primary */
                     className="text-xs font-bold text-brand-primary hover:underline"
                     >
@@ -62,6 +62,11 @@ const Login = () => {
                     ¿No tienes una cuenta? 
                     {/* CAMBIO: text-green-700 -> text-brand-primary */}
                     <Link to="/register" className="text-brand-primary font-bold hover:underline"> Regístrate gratis</Link>
+                </p>
+                <p className="text-center text-xs text-brand-subtle">
+                    <Link to="/terminos" className="hover:underline">Términos del Servicio</Link>
+                    {' · '}
+                    <Link to="/privacidad" className="hover:underline">Política de Privacidad</Link>
                 </p>
             </form>
         </AuthLayout>

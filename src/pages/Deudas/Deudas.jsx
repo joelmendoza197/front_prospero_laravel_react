@@ -26,10 +26,8 @@ const Deudas = () => {
 
     useEffect(() => { fetchDeudas(); }, []);
 
-    const totalPendiente = deudas.reduce((s, d) => {
-        const pagado = (d.pagos || []).reduce((sp, p) => sp + parseFloat(p.monto_pagado), 0);
-        return s + (parseFloat(d.valor_total) - pagado);
-    }, 0);
+    // Pendiente real de cada deuda (incluye intereses), calculado en el servidor
+    const totalPendiente = deudas.reduce((s, d) => s + parseFloat(d.pendiente ?? 0), 0);
 
     const handleDelete = async (id) => {
         if (!window.confirm('¿Eliminar esta deuda?')) return;
@@ -96,9 +94,18 @@ const Deudas = () => {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <p className="font-bold text-red-400 text-lg">
-                                        ${parseFloat(deuda.valor_total).toLocaleString('es-EC', { minimumFractionDigits: 2 })}
-                                    </p>
+                                    {deuda.pagada ? (
+                                        <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                                            ✓ Pagada
+                                        </span>
+                                    ) : (
+                                        <div className="text-right">
+                                            <p className="font-bold text-red-400 text-lg">
+                                                ${parseFloat(deuda.pendiente).toLocaleString('es-EC', { minimumFractionDigits: 2 })}
+                                            </p>
+                                            <p className="text-[11px] text-brand-subtle">pendiente de ${parseFloat(deuda.total_a_pagar).toLocaleString('es-EC', { minimumFractionDigits: 2 })}</p>
+                                        </div>
+                                    )}
                                     <button onClick={() => { setSelected(deuda); setModalOpen(true); }}
                                         className="p-2 rounded-lg hover:bg-brand-soft text-brand-subtle hover:text-brand-primary transition">
                                         <Pencil size={16}/>

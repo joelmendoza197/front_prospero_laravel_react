@@ -18,7 +18,7 @@ const PlanSelect = ({ categorias, value, onChange, actualId, montoActual = 0, di
             const saldo = c.saldo + (c.id === actualId ? montoActual : 0);
             return (
                 <option key={c.id} value={c.id} disabled={saldo <= 0}>
-                    {fmtMesLargo(c.mes)} · {c.plan} — {c.cerrado ? 'mes cerrado' : saldo <= 0 ? 'sin saldo' : `${fmtMoney(saldo)} disponible`}
+                    {fmtMesLargo(c.mes)} · {c.plan}{c.es_fija ? '' : ` · ${c.nombre}`} — {c.cerrado ? 'mes cerrado' : saldo <= 0 ? 'sin saldo' : `${fmtMoney(saldo)} disponible`}
                 </option>
             );
         })}

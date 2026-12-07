@@ -17,7 +17,8 @@ const Register = () => {
         household_name: '',
         email: '',
         password: '',
-        password_confirmation: ''
+        password_confirmation: '',
+        acepta_terminos: false,
     };
     const [formData, setFormData] = useState(initialFormState);
     const [errors, setErrors] = useState({});
@@ -85,30 +86,28 @@ const Register = () => {
 
                 <Input label="Correo electrónico" name="email" type="email" placeholder="tu@email.com" icon={<Mail size={18}/>} onChange={handleChange} error={errors.email} />
                 
-                <Input label="Contraseña" name="password" type="password" placeholder="••••••••" icon={<Lock size={18}/>} onChange={handleChange} error={errors.password} />
+                <Input label="Contraseña" name="password" type="password" placeholder="Mínimo 8, con letras y números" icon={<Lock size={18}/>} onChange={handleChange} error={errors.password} />
                 
                 <Input label="Confirmar contraseña" name="password_confirmation" type="password" placeholder="••••••••" icon={<Lock size={18}/>} onChange={handleChange} />
 
                 <div className="flex items-center gap-2">
-                    <input type="checkbox" required className="w-4 h-4 rounded border-brand-border accent-brand-primary" />
-                    <label className="text-sm text-brand-muted">
-                        Acepto los <span className="text-brand-primary font-bold cursor-pointer">Términos de Servicio</span> y la <span className="text-brand-primary font-bold cursor-pointer">Política de Privacidad</span>
+                    <input id="acepta-terminos" type="checkbox" required checked={formData.acepta_terminos}
+                        onChange={(e) => setFormData({ ...formData, acepta_terminos: e.target.checked })}
+                        className="w-4 h-4 rounded border-brand-border accent-brand-primary" />
+                    <label htmlFor="acepta-terminos" className="text-sm text-brand-muted">
+                        Acepto los <Link to="/terminos" target="_blank" className="text-brand-primary font-bold hover:underline">Términos del Servicio</Link> y
+                        la <Link to="/privacidad" target="_blank" className="text-brand-primary font-bold hover:underline">Política de Privacidad</Link>
                     </label>
                 </div>
 
+                {errors.acepta_terminos && <p className="text-red-600 dark:text-red-400 text-xs font-bold -mt-3">{errors.acepta_terminos[0]}</p>}
                 <Button type="submit" disabled={enviando}>
                     {enviando ? 'Creando cuenta...' : 'Crear cuenta →'}
                 </Button>
 
-                <div className="relative my-8 text-center text-[10px] font-bold text-brand-subtle uppercase tracking-widest">
-                    <hr className="border-brand-border" />
-                    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-bg px-4 transition-colors">
-                        O regístrate con
-                    </span>
-                </div>
 
                 <p className="text-center text-sm text-brand-muted mt-6">
-                    ¿Ya tienes una cuenta? 
+                    ¿Ya tienes una cuenta?{' '}
                     <Link to="/" className="text-brand-primary font-bold hover:underline">Inicia sesión</Link>
                 </p>
             </form>

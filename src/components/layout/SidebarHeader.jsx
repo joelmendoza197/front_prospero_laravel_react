@@ -1,5 +1,5 @@
 import { useUsuario } from '../../hooks/useUsuario';
-import { TrendingUp } from 'lucide-react';
+import { Logo } from '../ui/Logo';
 
 export const SidebarHeader = ({ isCollapsed }) => {
     const usuario = useUsuario();
@@ -9,9 +9,7 @@ export const SidebarHeader = ({ isCollapsed }) => {
 
     return (
         <div className={`flex items-center gap-3 px-2 mb-6 transition-all duration-300 ${isCollapsed ? 'justify-center' : 'flex-row'}`}>
-            <div className="w-12 h-12 rounded-2xl bg-brand-primary flex items-center justify-center text-white shadow-lg shrink-0">
-                <TrendingUp size={24} />
-            </div>
+            <Logo size={48} />
 
             {!isCollapsed && (
                 <div className="overflow-hidden animate-in fade-in duration-500">

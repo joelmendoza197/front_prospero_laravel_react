@@ -1,70 +1,82 @@
-# Getting Started with Create React App
+# Próspero · Web (frontend)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Aplicación web de **Próspero**, una plataforma para organizar las finanzas de un hogar: ingresos, presupuestos por categorías, gastos, ahorros, metas y deudas.
 
-## Available Scripts
+Este repositorio es el **frontend** (React). Necesita la API, que está en
+[app_prospero_react](https://github.com/joelmendoza197/app_prospero_react).
 
-In the project directory, you can run:
+## Pantallas
 
-### `npm start`
+| Ruta | Qué hace |
+|---|---|
+| `/` y `/register` | Inicio de sesión y registro (con confirmación de correo) |
+| `/recuperar-contrasena` | Recuperación de contraseña por correo |
+| `/dashboard` | Inicio: indicadores del mes y gráficas de ingresos, presupuestos, ahorros y deudas |
+| `/ingresos` | Registro de ingresos |
+| `/presupuestos` | Planes mensuales por categorías, plantillas y cierre de mes |
+| `/gastos` | Gastos que se descuentan del saldo de cada categoría |
+| `/ahorros` | Depósitos, retiros y saldo por meta |
+| `/metas` | Metas con tabla y gráficas de predicción |
+| `/deudas` | Deudas con tabla de amortización y pagos |
+| `/settings` | Datos personales, foto, contraseña, descarga de datos y eliminación de la cuenta |
+| `/terminos` y `/privacidad` | Términos del Servicio y Política de Privacidad |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Incluye modo claro y oscuro, menú lateral contraíble, cierre de sesión por inactividad y estados de carga (skeletons).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Requisitos
 
-### `npm test`
+- Node.js 18 o superior y npm
+- La API de Próspero en ejecución
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Instalación
 
-### `npm run build`
+```bash
+git clone https://github.com/joelmendoza197/front_prospero_laravel_react.git
+cd front_prospero_laravel_react
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+npm install
+cp .env.example .env      # opcional: solo si la API no está en http://127.0.0.1:8000/api
+npm start                 # http://localhost:3000
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Variables de entorno
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `REACT_APP_API_URL` | `http://127.0.0.1:8000/api` | Dirección de la API. En producción, la URL pública con `https`. |
 
-### `npm run eject`
+La API debe tener `FRONTEND_URL` apuntando a la dirección de este frontend (CORS y enlaces de los correos).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Scripts
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Comando | Descripción |
+|---|---|
+| `npm start` | Servidor de desarrollo con recarga automática |
+| `npm run build` | Versión optimizada para producción en `build/` |
+| `npm test` | Pruebas |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Estructura
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```
+src/
+├── api/axios.js          Cliente HTTP único (token y manejo de sesión vencida)
+├── auth/session.js       Sesión: guardar, cerrar, motivo del cierre, usuario
+├── components/
+│   ├── auth/             Inactividad, consentimiento, reenvío de correos
+│   ├── dashboard/        Gráficas del Inicio (recharts)
+│   ├── layout/           Menú lateral, barra superior, layouts
+│   └── ui/               Componentes reutilizables (Logo, Skeleton, MonthPicker…)
+├── hooks/                useUsuario, useChartTheme, amortización
+├── pages/                Una carpeta por pantalla
+└── services/             Llamadas a la API por módulo
+```
 
-## Learn More
+## Antes de publicar
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- Completa los datos del responsable en `src/pages/Legal/legal.js` y haz revisar los textos legales.
+- Si cambias esos textos, actualiza `LEGAL_VERSION` aquí y en el `.env` de la API.
+- Sirve el `build/` por HTTPS y con las cabeceras de seguridad indicadas en `SEGURIDAD.md` del repositorio de la API.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Tecnologías
 
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+React 19 · React Router 7 · Tailwind CSS 3 · Recharts · Axios · Lucide

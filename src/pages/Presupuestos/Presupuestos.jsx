@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { presupuestoService } from '../../services/presupuestoService';
+import { deudaService } from '../../services/deudaService';
 import { PresupuestoPlanilla } from './PresupuestoPlanilla';
 import { PresupuestoModal } from './PresupuestoModal';
 import { Plus, Pencil, Trash2, BookmarkPlus } from 'lucide-react';
@@ -50,6 +51,9 @@ const Presupuestos = () => {
     useEffect(() => { fetchData(); }, [mes]);
 
     const [plantillaDe, setPlantillaDe] = useState(null); // plan que se guarda como plantilla
+    // Deudas del usuario: para crear categorías de pago de deuda
+    const [deudas, setDeudas] = useState([]);
+    useEffect(() => { deudaService.getAll().then(({ data }) => setDeudas(data)).catch(() => {}); }, []);
     const [aviso, setAviso] = useState(null);
     useEffect(() => {
         if (!aviso) return;
@@ -207,6 +211,7 @@ const Presupuestos = () => {
                                 totalIngresos={presupuesto.total_ingresos}
                                 onActualizado={fetchData}
                                 onSaldoChange={handleSaldoChange}
+                                deudas={deudas}
                             />
                         </div>
                         </fieldset>

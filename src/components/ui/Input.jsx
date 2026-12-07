@@ -1,6 +1,7 @@
 // src/components/ui/Input.jsx
 import React from 'react';
-import { Mail, Lock, Eye } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export const Input = ({ 
     label, 
@@ -9,6 +10,7 @@ export const Input = ({
     name, 
     placeholder, 
     showForgotPassword = false, // Propiedad nueva, por defecto desactivada
+    icon,                       // ícono propio; si no se indica, se elige según el tipo
     ...props 
 }) => {
     const isPassword = type === 'password';
@@ -20,14 +22,14 @@ export const Input = ({
                 
                 {/* Solo se muestra si es password Y si la prop es true */}
                 {isPassword && showForgotPassword && (
-                    <a href="#" className="text-xs font-bold text-brand-primary hover:underline">
+                    <Link to="/recuperar-contrasena" className="text-xs font-bold text-brand-primary hover:underline">
                         ¿Olvidaste tu contraseña?
-                    </a>
+                    </Link>
                 )}
             </div>
             <div className="relative group">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-subtle group-focus-within:text-brand-primary transition-colors">
-                    {type === 'email' ? <Mail size={18} /> : <Lock size={18} />}
+                    {icon ?? (type === 'email' ? <Mail size={18} /> : <Lock size={18} />)}
                 </div>
                 <input 
                     name={name}

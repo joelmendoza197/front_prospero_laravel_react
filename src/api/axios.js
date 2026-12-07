@@ -3,7 +3,8 @@ import axios from 'axios';
 import { getToken, cerrarSesion } from '../auth/session';
 
 const api = axios.create({
-    baseURL: 'http://127.0.0.1:8000/api',
+    // Se configura con REACT_APP_API_URL (ver .env.example); por defecto, la API local
+    baseURL: process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api',
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',

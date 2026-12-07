@@ -1,7 +1,7 @@
 // src/pages/Presupuestos/PresupuestoModal.jsx
 import { useState, useEffect } from 'react';
 import { presupuestoService } from '../../services/presupuestoService';
-import { X, Trash2, PiggyBank } from 'lucide-react';
+import { X, Trash2, PiggyBank, CreditCard } from 'lucide-react';
 
 export const PresupuestoModal = ({ presupuesto, mesActual, disponible, onClose, onSaved }) => {
     const isEditing = !!presupuesto;
@@ -175,7 +175,7 @@ export const PresupuestoModal = ({ presupuesto, mesActual, disponible, onClose, 
                                 {plantilla.items.map(i => (
                                     <li key={i.id} className="flex items-center gap-3 px-3 py-2">
                                         <span className="text-brand-text truncate flex items-center gap-1.5 flex-1">
-                                            {i.es_ahorro && <PiggyBank size={13} className="text-brand-primary shrink-0"/>}{i.nombre}
+                                            {i.es_ahorro && <PiggyBank size={13} className="text-brand-primary shrink-0"/>}{i.deuda_id && <CreditCard size={13} className="text-brand-primary shrink-0"/>}{i.nombre}
                                         </span>
                                         {/* % resultante (montos fijos) o % guardado; y el monto que recibirá */}
                                         <span className="tabular-nums text-brand-muted text-xs w-14 text-right">

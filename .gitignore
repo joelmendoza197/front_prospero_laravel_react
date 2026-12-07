@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Variables de entorno: nunca se suben (solo la plantilla .env.example)
+.env
+.env.*
+!.env.example

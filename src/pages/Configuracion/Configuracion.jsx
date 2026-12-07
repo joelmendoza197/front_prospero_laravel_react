@@ -6,6 +6,7 @@ import { actualizarUsuario } from '../../auth/session';
 import { useUsuario } from '../../hooks/useUsuario';
 import { Avatar } from '../../components/ui/Avatar';
 import { ReenviarCorreo } from '../../components/auth/ReenviarCorreo';
+import { PrivacidadDatos } from './PrivacidadDatos';
 
 const inputCls = `w-full px-4 py-2.5 rounded-xl border border-brand-soft bg-brand-bg text-brand-text text-sm
     focus:outline-none focus:ring-2 focus:ring-brand-primary disabled:opacity-60`;
@@ -279,7 +280,7 @@ const CambiarClave = () => {
                     <CampoClave id="cfg-confirmar" label="Repite la nueva contraseña" value={form.password_confirmation}
                         onChange={set('password_confirmation')} error={errors.password_confirmation} autoComplete="new-password" />
                 </div>
-                <p className="text-[11px] text-brand-subtle -mt-2">Mínimo 8 caracteres.</p>
+                <p className="text-[11px] text-brand-subtle -mt-2">Mínimo 8 caracteres, con al menos una letra y un número.</p>
                 <div className="flex items-center justify-end gap-4">
                     <Aviso ok={msg?.ok}>{msg?.t}</Aviso>
                     <button type="submit" disabled={guardando || !completo}
@@ -304,6 +305,7 @@ const Configuracion = () => {
                 <FotoPerfil usuario={usuario} />
                 <DatosPersonales usuario={usuario} />
                 <CambiarClave />
+                <PrivacidadDatos />
             </div>
         </div>
     );

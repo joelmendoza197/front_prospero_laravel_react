@@ -1,5 +1,6 @@
 // src/components/layout/AuthLayout.jsx
-import { Home, Users, Wallet } from 'lucide-react';
+import { PieChart, Target, CreditCard } from 'lucide-react';
+import { Logo } from '../ui/Logo';
 import { PreviewCard } from '../ui/PreviewCard';
 import { ThemeToggle } from '../ui/ThemeTooggle';
 
@@ -8,35 +9,39 @@ export const AuthLayout = ({ children, title, subtitle, isRegister = false }) =>
     <div className="min-h-screen flex flex-col md:flex-row bg-brand-panel font-sans">
         
         {/* Lado Izquierdo */}
-        <div className="hidden md:flex md:w-[55%] bg-brand-panel p-16 flex-col text-white md:sticky md:top-0 md:h-screen">
-            <div className="flex items-center gap-2 mb-8">
-                <div className="bg-white p-1.5 rounded-lg">
-                    <Home className="text-brand-panel w-6 h-6" />
-                </div>
-                <span className="text-xl font-bold tracking-tight uppercase">Próspero</span>
-            </div>
+        <div className="hidden md:flex md:w-[55%] bg-brand-panel px-10 py-8 xl:px-16 xl:py-12 flex-col text-white md:sticky md:top-0 md:h-screen overflow-hidden">
+            <Logo size={40} conTexto className="shrink-0" />
 
-            {/* 2. Contenedor con scale-75 para que la tarjeta no se rompa en pantallas pequeñas */}
-            <div className="flex-grow flex items-center justify-center mb-16 overflow-hidden">
-                <div className="w-full max-w-md transform scale-75 lg:scale-100 transition-all duration-700 origin-center">
+            {/* Tarjeta de muestra: se escala según la ALTURA de la pantalla para no cortarse
+                (transform no reduce el espacio que ocupa) y se oculta si la pantalla es muy baja */}
+            <div className="flex-1 min-h-0 flex items-center justify-center py-6 [@media(max-height:640px)]:hidden">
+                <div className="w-full max-w-md px-10 origin-center transition-transform duration-500
+                    scale-[0.6] lg:scale-[0.7]
+                    [@media(min-height:760px)]:lg:scale-[0.8]
+                    [@media(min-height:860px)]:lg:scale-90
+                    [@media(min-height:960px)]:lg:scale-100">
                     <PreviewCard />
                 </div>
             </div>
 
-            <div className="mt-auto">
-                <h1 className="text-5xl font-bold leading-tight mb-8">
-                    {isRegister ? "Únete a miles de familias que ya controlan sus finanzas." : "Toma el control de las finanzas de tu hogar."}
+            <div className="mt-auto shrink-0">
+                <h1 className="text-3xl lg:text-4xl xl:text-5xl font-bold leading-tight mb-6 xl:mb-8">
+                    {isRegister ? "Organiza el dinero de tu hogar en un solo lugar." : "Toma el control de las finanzas de tu hogar."}
                 </h1>
-                <div className="flex gap-10">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-white/10 p-3 rounded-full"><Users size={20} /></div>
-                        <div><p className="text-2xl font-bold">50,000+</p><p className="text-gray-500 text-xs">Familias activas</p></div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-white/10 p-3 rounded-full"><Wallet size={20} /></div>
-                        <div><p className="text-2xl font-bold">$2.5M</p><p className="text-gray-500 text-xs">Ahorrados este mes</p></div>
-                    </div>
-                </div>
+                {/* Lo que la plataforma hace hoy (sin cifras inventadas) */}
+                <ul className="grid grid-cols-3 gap-4 xl:gap-6">
+                    {[
+                        { icon: PieChart, titulo: 'Presupuestos', texto: 'Por categorías y con plantillas reutilizables' },
+                        { icon: Target, titulo: 'Metas', texto: 'Predicción de cuánto y cuándo vas a ahorrar' },
+                        { icon: CreditCard, titulo: 'Deudas', texto: 'Tabla de amortización y pagos desde tus gastos' },
+                    ].map(({ icon: Icon, titulo, texto }) => (
+                        <li key={titulo} className="flex flex-col gap-2 min-w-0">
+                            <div className="bg-white/10 p-2.5 rounded-full w-fit"><Icon size={18} /></div>
+                            <p className="font-bold leading-tight">{titulo}</p>
+                            <p className="text-gray-400 text-xs leading-snug">{texto}</p>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </div>
 

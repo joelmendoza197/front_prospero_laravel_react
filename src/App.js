@@ -13,6 +13,9 @@ import Ahorros from './pages/Ahorros/Ahorros';
 import Metas from './pages/Metas/Metas';
 import Configuracion from './pages/Configuracion/Configuracion';
 import VerificarCorreo from './pages/VerificarCorreo/VerificarCorreo';
+import RecuperarContrasena from './pages/RecuperarContrasena/RecuperarContrasena';
+import RestablecerContrasena from './pages/RecuperarContrasena/RestablecerContrasena';
+import DocumentoLegal from './pages/Legal/DocumentoLegal';
 
 function App() {
   return (
@@ -22,6 +25,14 @@ function App() {
         <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
         {/* Enlace del correo de confirmación: accesible con o sin sesión */}
         <Route path="/verificar-correo" element={<VerificarCorreo />} />
+        {/* Recuperación de contraseña */}
+        <Route path="/recuperar-contrasena" element={<PublicRoute><RecuperarContrasena /></PublicRoute>} />
+        <Route path="/forgot-password" element={<Navigate to="/recuperar-contrasena" replace />} />
+        {/* El enlace del correo funciona con o sin sesión abierta */}
+        <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
+        {/* Documentos legales: públicos */}
+        <Route path="/terminos" element={<DocumentoLegal tipo="terminos" />} />
+        <Route path="/privacidad" element={<DocumentoLegal tipo="privacidad" />} />
         <Route 
           path="/dashboard" 
           element={

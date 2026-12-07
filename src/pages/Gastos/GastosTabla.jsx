@@ -31,8 +31,8 @@ const CategoriaSelect = ({ categorias, value, onChange, onBlur, actualId, montoA
                         const saldo = c.saldo + (c.id === actualId ? montoActual : 0);
                         const agotada = saldo <= 0;
                         return (
-                            <option key={c.id} value={c.id} disabled={agotada}>
-                                {c.nombre} — {agotada ? 'sin saldo' : `$${fmt(saldo)}`}
+                            <option key={c.id} value={c.id} disabled={agotada || (c.deuda && !c.deuda.proxima_cuota && c.id !== actualId)}>
+                                {c.deuda ? '💳 ' : ''}{c.nombre} — {agotada ? 'sin saldo' : c.deuda && !c.deuda.proxima_cuota && c.id !== actualId ? (c.deuda.pagada ? 'deuda pagada' : 'sin cuotas libres') : `$${fmt(saldo)}`}
                             </option>
                         );
                     })}
@@ -97,6 +97,9 @@ const GastoFila = ({ gasto, categorias, onGuardado }) => {
                         onBlur={() => guardar()} className={`${inputCls} text-right tabular-nums`} aria-label="Valor" />
                 </td>
                 <td className="px-3 py-2">
+                    {gasto.numero_cuota && (
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-brand-primary mb-1">Pago de la cuota {gasto.numero_cuota}</p>
+                    )}
                     <CategoriaSelect categorias={categorias} value={form.presupuesto_item_id}
                         actualId={gasto.presupuesto_item_id} montoActual={parseFloat(gasto.monto)}
                         // Cambiar categoría guarda de inmediato
@@ -173,7 +176,25 @@ const NuevoGasto = ({ categorias, fechaPorDefecto, onGuardado }) => {
                 </td>
                 <td className="px-3 py-2">
                     <CategoriaSelect categorias={categorias} value={form.presupuesto_item_id}
-                        onChange={cambiar('presupuesto_item_id')} disabled={sinCategorias} />
+                        onChange={(e) => {
+                            const cat = categorias.find((c) => c.id === Number(e.target.value));
+                            // Pago de deuda: proponer la descripción y el valor de la próxima cuota
+                            setForm({
+                                ...form,
+                                presupuesto_item_id: e.target.value,
+                                ...(cat?.deuda?.proxima_cuota ? {
+                                    monto: form.monto || String(Math.min(cat.deuda.cuota_sugerida, cat.saldo)),
+                                    descripcion: form.descripcion || `Cuota ${cat.deuda.proxima_cuota} · ${cat.deuda.nombre}`,
+                                } : {}),
+                            });
+                            setError(null);
+                        }} disabled={sinCategorias} />
+                    {elegida?.deuda?.proxima_cuota && (
+                        <p className="text-[11px] text-brand-subtle mt-1">
+                            Paga la cuota {elegida.deuda.proxima_cuota} de {elegida.deuda.meses} · sugerido ${fmt(elegida.deuda.cuota_sugerida)}.
+                            Se registrará en Deudas.
+                        </p>
+                    )}
                 </td>
                 <td className="px-3 py-2">
                     <input type="date" value={form.fecha} onChange={cambiar('fecha')} onKeyDown={alEnter}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { calcularTabla } from '../../hooks/useAmortizacion';
 import { deudaService } from '../../services/deudaService';
 import { Check, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
     const tabla = calcularTabla(deuda);
@@ -12,25 +13,34 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
     const [editando, setEditando] = useState(null); // numero_cuota en edición
     const [formPago, setFormPago] = useState({ monto_pagado: '', fecha_pago: '' });
 
-    const totalPagado = Object.values(pagosMap).reduce((s, p) => s + parseFloat(p.monto_pagado), 0);
-    const totalPendiente = parseFloat(deuda.valor_total) - totalPagado;
+    // Totales calculados en el servidor: el pendiente incluye los intereses de la tabla
+    const totalPagado = parseFloat(deuda.pagado ?? 0);
+    const totalPendiente = parseFloat(deuda.pendiente ?? 0);
+    const pagada = !!deuda.pagada;
+    const [errorPago, setErrorPago] = useState(null);
 
     const iniciarPago = (cuota) => {
         setEditando(cuota.numero);
         const pagoExistente = pagosMap[cuota.numero];
         setFormPago({
-            monto_pagado: pagoExistente?.monto_pagado ?? cuota.cuota.toFixed(2),
+            monto_pagado: pagoExistente?.monto_pagado ?? Math.min(cuota.cuota, totalPendiente).toFixed(2),
             fecha_pago: pagoExistente?.fecha_pago ?? cuota.fecha,
         });
     };
 
     const guardarPago = async (numeroCuota) => {
-        await deudaService.registrarPago(deuda.id, {
-            numero_cuota: numeroCuota,
-            ...formPago,
-        });
-        setEditando(null);
-        onPagoActualizado();
+        try {
+            await deudaService.registrarPago(deuda.id, {
+                numero_cuota: numeroCuota,
+                ...formPago,
+            });
+            setErrorPago(null);
+            setEditando(null);
+            onPagoActualizado();
+        } catch (e) {
+            // Ej.: el pago supera lo pendiente o la deuda ya está pagada
+            setErrorPago(e.response?.data?.message || 'No se pudo registrar el pago.');
+        }
     };
 
     const eliminarPago = async (numeroCuota) => {
@@ -43,10 +53,17 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
     return (
         <div className="border-t border-brand-soft">
             {/* Resumen de la deuda */}
-            <div className="grid grid-cols-3 gap-4 px-6 py-4 bg-brand-soft/30 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-6 py-4 bg-brand-soft/30 text-sm">
                 <div>
-                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Total deuda</p>
+                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Capital</p>
                     <p className="font-bold text-brand-text">${fmt(deuda.valor_total)}</p>
+                </div>
+                <div>
+                    <p className="text-brand-subtle text-xs uppercase tracking-wider">Total a pagar</p>
+                    <p className="font-bold text-brand-text">${fmt(deuda.total_a_pagar)}</p>
+                    {deuda.total_a_pagar > deuda.valor_total + 0.01 && (
+                        <p className="text-[10px] text-brand-subtle">incluye ${fmt(deuda.total_a_pagar - deuda.valor_total)} de intereses</p>
+                    )}
                 </div>
                 <div>
                     <p className="text-brand-subtle text-xs uppercase tracking-wider">Total pagado</p>
@@ -54,9 +71,21 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                 </div>
                 <div>
                     <p className="text-brand-subtle text-xs uppercase tracking-wider">Pendiente</p>
-                    <p className="font-bold text-red-400">${fmt(totalPendiente)}</p>
+                    {pagada ? (
+                        <p className="font-bold text-emerald-600 dark:text-emerald-400">✓ Pagada</p>
+                    ) : (
+                        <p className="font-bold text-red-400">${fmt(totalPendiente)}</p>
+                    )}
                 </div>
             </div>
+            {pagada && (
+                <p role="status" className="px-6 py-2 text-xs bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300 border-b border-brand-soft">
+                    Esta deuda ya está pagada por completo: no se pueden registrar más pagos.
+                </p>
+            )}
+            {errorPago && (
+                <p role="alert" className="px-6 py-2 text-xs text-red-500 border-b border-brand-soft">{errorPago}</p>
+            )}
 
             {/* Tabla */}
             <div className="overflow-x-auto">
@@ -111,6 +140,13 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                                                 <span className="text-xs text-green-500 font-medium">
                                                     ✓ ${fmt(pago.monto_pagado)} · {pago.fecha_pago}
                                                 </span>
+                                                {pago.gasto_id ? (
+                                                    // Pagado desde Gastos: se edita allí para no desincronizar ambos módulos
+                                                    <Link to="/gastos" title="Este pago se registró como gasto"
+                                                        className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-primary hover:underline">
+                                                        desde Gastos
+                                                    </Link>
+                                                ) : (<>
                                                 <button onClick={() => iniciarPago(cuota)}
                                                     className="text-xs text-brand-subtle hover:text-brand-primary underline">
                                                     editar
@@ -119,7 +155,11 @@ export const DeudaDetalle = ({ deuda, onPagoActualizado }) => {
                                                     className="text-xs text-brand-subtle hover:text-red-500 underline">
                                                     quitar
                                                 </button>
+                                                </>)}
                                             </div>
+                                        ) : pagada ? (
+                                            // Deuda saldada: las cuotas restantes ya no se pagan
+                                            <span className="text-xs text-brand-subtle">—</span>
                                         ) : (
                                             <button onClick={() => iniciarPago(cuota)}
                                                 className="text-xs px-3 py-1 rounded-lg bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white transition">

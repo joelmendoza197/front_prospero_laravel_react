@@ -1,7 +1,7 @@
 // src/pages/Presupuestos/PlantillaModal.jsx
 // Guarda las categorías de un plan como plantilla: por porcentaje o por monto fijo.
 import { useState } from 'react';
-import { X, PiggyBank } from 'lucide-react';
+import { X, PiggyBank, CreditCard } from 'lucide-react';
 import { presupuestoService } from '../../services/presupuestoService';
 
 export const PlantillaModal = ({ presupuesto, onClose, onSaved }) => {
@@ -68,7 +68,7 @@ export const PlantillaModal = ({ presupuesto, onClose, onSaved }) => {
                     {presupuesto.items.map((i) => (
                         <li key={i.id} className="flex justify-between gap-3 px-3 py-2">
                             <span className="text-brand-text truncate flex items-center gap-1.5">
-                                {i.es_ahorro && <PiggyBank size={13} className="text-brand-primary shrink-0" />}{i.nombre}
+                                {i.es_ahorro && <PiggyBank size={13} className="text-brand-primary shrink-0" />}{i.deuda_id && <CreditCard size={13} className="text-brand-primary shrink-0" />}{i.nombre}
                             </span>
                             <span className="tabular-nums text-brand-muted">{modo === 'monto' ? `$${fmt(monto(i))}` : `${pct(i).toFixed(2)}%`}</span>
                         </li>

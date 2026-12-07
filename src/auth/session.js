@@ -10,6 +10,7 @@ export const MOTIVOS = {
     inactividad: 'Tu sesión se cerró por inactividad. Vuelve a iniciar sesión.',
     expirada:    'Tu sesión expiró. Vuelve a iniciar sesión.',
     manual:      null, // cierre voluntario: sin mensaje
+    cuenta_eliminada: 'Tu cuenta y todos tus datos fueron eliminados.',
 };
 
 export const getToken = () => localStorage.getItem(K.token);

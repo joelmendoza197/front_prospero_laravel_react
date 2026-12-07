@@ -1,11 +1,14 @@
 // src/pages/Presupuestos/PresupuestoPlanilla.jsx
 import { useState, useEffect } from 'react';
 import { presupuestoService } from '../../services/presupuestoService';
-import { Plus, Trash2, Check, PiggyBank, Lock } from 'lucide-react';
+import { Plus, Trash2, Check, PiggyBank, Lock, CreditCard } from 'lucide-react';
 
-export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado, onSaldoChange }) => {
+export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado, onSaldoChange, deudas = [] }) => {
     const [items, setItems] = useState(presupuesto.items || []);
     const [nuevoNombre, setNuevoNombre] = useState('');
+    const [nuevoTipo, setNuevoTipo] = useState('normal');   // normal | ahorro | deuda
+    const [nuevaDeuda, setNuevaDeuda] = useState('');
+    const [errorNuevo, setErrorNuevo] = useState(null);
     const [guardando, setGuardando] = useState(null); // id del item guardando
     const sobrante = parseFloat(presupuesto.monto_asignado || 0) -
     items.reduce((s, i) => s + parseFloat(i.monto_presupuestado || 0), 0);
@@ -80,19 +83,29 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
         }
     };
 
+    const deudaElegida = deudas.find(d => d.id === Number(nuevaDeuda));
+
     const agregarItem = async () => {
-        if (!nuevoNombre.trim()) return;
+        setErrorNuevo(null);
+        if (nuevoTipo === 'deuda' && !deudaElegida) return setErrorNuevo('Elige la deuda que se pagará con esta categoría.');
+        // Nombre por defecto según el tipo
+        const nombre = nuevoNombre.trim()
+            || (nuevoTipo === 'deuda' ? `Pago: ${deudaElegida.nombre}` : nuevoTipo === 'ahorro' ? 'Ahorro adicional' : '');
+        if (!nombre) return;
         try {
             const { data: nuevoItem } = await presupuestoService.createItem(presupuesto.id, {
-                nombre:              nuevoNombre,
+                nombre,
                 porcentaje:          0,
                 monto_presupuestado: 0,
                 completado:          false,
+                tipo:                nuevoTipo,
+                deuda_id:            nuevoTipo === 'deuda' ? deudaElegida.id : null,
             });
             setItems(prev => [...prev, nuevoItem]);
-            setNuevoNombre('');
-            //onActualizado();
-        } catch (e) { console.error(e); }
+            setNuevoNombre(''); setNuevoTipo('normal'); setNuevaDeuda('');
+        } catch (e) {
+            setErrorNuevo(e.response?.data?.message || 'No se pudo crear la categoría.');
+        }
     };
 
     const eliminarItem = async (itemId) => {
@@ -174,8 +187,21 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                             <td className="px-4 py-2 text-brand-text font-medium">
                                 <div className="flex items-center gap-2">
                                     {item.es_ahorro && <PiggyBank size={15} className="text-brand-primary shrink-0" />}
+                                    {item.deuda_id && <CreditCard size={15} className="text-brand-primary shrink-0" />}
                                     {item.nombre}
-                                    {item.es_ahorro && (
+                                    {item.es_ahorro && !item.es_fija && (
+                                        <span title="Ahorro adicional: se registra desde el módulo de Ahorros"
+                                            className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-muted">
+                                            Ahorro
+                                        </span>
+                                    )}
+                                    {item.deuda_id && (
+                                        <span title="Pago de deuda: sus gastos registran cuotas en el módulo de Deudas"
+                                            className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-muted">
+                                            Pago de deuda
+                                        </span>
+                                    )}
+                                    {item.es_fija && (
                                         <span title="Categoría fija: se usa desde el módulo de Ahorros. Puedes editar su % y monto."
                                             className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-muted">
                                             Fija
@@ -200,7 +226,7 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
 
                             {/* Eliminar */}
                             <td className="px-4 py-2 text-center">
-                                {item.es_ahorro ? (
+                                {item.es_fija ? (
                                     <span title="La categoría Ahorros no se puede eliminar" className="inline-flex p-1 text-brand-subtle/60">
                                         <Lock size={14}/>
                                     </span>
@@ -218,16 +244,33 @@ export const PresupuestoPlanilla = ({ presupuesto, totalIngresos, onActualizado,
                     <tr className="bg-brand-soft/10">
                         <td colSpan={3}></td>
                         <td className="px-4 py-2" colSpan={3}>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
+                                <select value={nuevoTipo} onChange={e => { setNuevoTipo(e.target.value); setErrorNuevo(null); }}
+                                    aria-label="Tipo de categoría"
+                                    className="px-2 py-1.5 text-xs rounded-lg border border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary">
+                                    <option value="normal">Gasto</option>
+                                    <option value="ahorro">Ahorro adicional</option>
+                                    <option value="deuda" disabled={deudas.length === 0}>Pago de deuda{deudas.length === 0 ? ' (sin deudas)' : ''}</option>
+                                </select>
+                                {nuevoTipo === 'deuda' && (
+                                    <select value={nuevaDeuda} onChange={e => { setNuevaDeuda(e.target.value); setErrorNuevo(null); }}
+                                        aria-label="Deuda"
+                                        className="px-2 py-1.5 text-xs rounded-lg border border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary">
+                                        <option value="">Elige la deuda…</option>
+                                        {deudas.map(d => <option key={d.id} value={d.id}>{d.nombre}</option>)}
+                                    </select>
+                                )}
                                 <input value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)}
                                     onKeyDown={e => e.key === 'Enter' && agregarItem()}
-                                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-dashed border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary"
-                                    placeholder="+ Nueva categoría..."/>
-                                <button onClick={agregarItem}
+                                    className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-lg border border-dashed border-brand-soft bg-brand-bg text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                                    placeholder={nuevoTipo === 'deuda' ? (deudaElegida ? `Pago: ${deudaElegida.nombre}` : 'Nombre (opcional)')
+                                        : nuevoTipo === 'ahorro' ? 'Ej: Ahorro vacaciones' : '+ Nueva categoría...'}/>
+                                <button onClick={agregarItem} title="Agregar categoría"
                                     className="p-1.5 rounded-lg bg-brand-primary text-white hover:opacity-90 transition">
                                     <Plus size={14}/>
                                 </button>
                             </div>
+                            {errorNuevo && <p className="text-red-500 text-xs mt-1">{errorNuevo}</p>}
                         </td>
                     </tr>
                     <tr className="bg-brand-primary/10 border-t-2 border-brand-primary/30">
